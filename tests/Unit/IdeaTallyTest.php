@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyIdea\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Wexample\SymfonyIdea\Class\IdeaTally;
 
@@ -15,9 +16,26 @@ class IdeaTallyTest extends TestCase
         $this->assertLessThan(1, IdeaTally::chanceOfOnePassing(100));
     }
 
-    public function testWhatHoldsIsReadAgainstWhatChanceWouldDo(): void
+    #[DataProvider('counts')]
+    public function testWhatHoldsIsReadAgainstWhatChanceWouldDo(int $holding, float $byChance, float $chance, bool $beats): void
     {
-        $this->assertTrue((new IdeaTally(10, 8, 20, 40, holding: 3, byChance: 1.9))->beatsChance());
-        $this->assertFalse((new IdeaTally(10, 8, 20, 40, holding: 1, byChance: 1.9))->beatsChance());
+        $tally = new IdeaTally(10, 8, 20, 40, $holding, $byChance);
+
+        $this->assertEqualsWithDelta($chance, $tally->chanceOfAsMany(), 1e-3);
+        $this->assertSame($beats, $tally->beatsChance());
+    }
+
+    /**
+     * @return iterable<string, array{int, float, float, bool}>
+     */
+    public static function counts(): iterable
+    {
+        yield 'nothing tried' => [0, 0.0, 1.0, false];
+        yield 'nothing holds' => [0, 1.9, 1.0, false];
+        yield 'one where half a one is expected' => [1, 0.6, 0.451, false];
+        yield 'twice what is expected, of few' => [4, 1.9, 0.125, false];
+        yield 'three times what is expected' => [6, 1.9, 0.013, true];
+        yield 'twice what is expected, of many' => [20, 10.0, 0.003, true];
+        yield 'thousands of trials' => [1100, 1000.0, 0.001, true];
     }
 }

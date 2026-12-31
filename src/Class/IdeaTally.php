@@ -42,9 +42,28 @@ final readonly class IdeaTally
         return 1 - (1 - self::ADMITTED_CHANCE / 100) ** $variants;
     }
 
-    /** Whether more holds than chance alone would explain. */
+    /**
+     * How likely chance alone makes as many trials hold, from 0 to 1, were no
+     * idea worth anything: two where one is expected say little, ten where
+     * five are say a lot. Read on Poisson's law, on the safe side for trials
+     * chance favours unequally.
+     */
+    public function chanceOfAsMany(): float
+    {
+        $fewer = 0.0;
+        // How likely so many hold, none at first, as a logarithm: thousands of trials fit in it.
+        $likelihood = -$this->byChance;
+        for ($held = 1; $held <= $this->holding; ++$held) {
+            $fewer += exp($likelihood);
+            $likelihood += log($this->byChance / $held);
+        }
+
+        return max(0.0, 1 - $fewer);
+    }
+
+    /** Whether more hold than chance explains, by the bar each rule is held to. */
     public function beatsChance(): bool
     {
-        return $this->holding > $this->byChance;
+        return 100 * $this->chanceOfAsMany() < self::ADMITTED_CHANCE;
     }
 }

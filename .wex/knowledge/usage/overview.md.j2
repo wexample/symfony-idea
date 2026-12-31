@@ -86,4 +86,6 @@ A list is ordered by where the ideas stand with `DQL_STATE`, on a query whose al
 
 `$ideaRepository->tally()` answers an `IdeaTally`: how many ideas, trials and variants, how many trials hold, and how many would by chance alone.
 
-A rule worth nothing still passes one time in twenty (`IdeaTally::ADMITTED_CHANCE`). A trial looking at four variants gives chance four goes: nearly one time in five, one of them passes. Summed over the trials, that is what the number that hold is to be read against (`beatsChance()`). Variants close to one another give chance fewer goes than that: it is the most chance would do.
+A rule worth nothing still passes one time in twenty (`IdeaTally::ADMITTED_CHANCE`). A trial looking at four variants gives chance four goes: nearly one time in five, one of them passes. Summed over the trials, that is how many would hold were no idea worth anything. Variants close to one another give chance fewer goes than that: it is the most chance would do.
+
+More than that is not yet a sign: one holding where half a one is expected happens nearly one time in two. `chanceOfAsMany()` says how likely chance alone makes as many hold, and `beatsChance()` whether that is under the same one in twenty.
