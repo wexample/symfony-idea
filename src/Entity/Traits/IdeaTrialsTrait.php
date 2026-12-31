@@ -6,6 +6,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use InvalidArgumentException;
+use Wexample\SymfonyIdea\Enum\IdeaState;
 use Wexample\SymfonyIdea\Interface\IdeaTrialInterface;
 
 /**
@@ -17,7 +18,7 @@ trait IdeaTrialsTrait
 {
     /** @var Collection<int, IdeaTrialInterface> What was tried of it, the oldest first. */
     #[ORM\OneToMany(targetEntity: IdeaTrialInterface::class, mappedBy: 'idea', cascade: ['persist'])]
-    #[ORM\OrderBy(['day' => 'ASC', 'dateCreated' => 'ASC'])]
+    #[ORM\OrderBy(['day' => 'ASC', 'dateCreated' => 'ASC', 'id' => 'ASC'])]
     protected Collection $trials;
 
     protected function initializeTrials(): void
@@ -31,7 +32,7 @@ trait IdeaTrialsTrait
         return $this->trials;
     }
 
-    /** One more, saved with the idea; none is ever taken out. */
+    /** One more, saved with the idea; none is ever taken out. An idea to try is being tried from then on. */
     public function addTrial(IdeaTrialInterface $trial): static
     {
         if ($trial->getIdea() !== $this) {
@@ -40,6 +41,10 @@ trait IdeaTrialsTrait
 
         if (! $this->trials->contains($trial)) {
             $this->trials->add($trial);
+
+            if (IdeaState::ToTry === $this->getState()) {
+                $this->setState(IdeaState::Trying);
+            }
         }
 
         return $this;

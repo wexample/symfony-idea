@@ -64,6 +64,18 @@ class IdeaTest extends KernelTestCase
         $this->assertSame(4, $idea->countVariants());
     }
 
+    public function testAnIdeaToTryIsBeingTriedFromItsFirstTrialOn(): void
+    {
+        $idea = $this->idea('Cache the menu');
+        $idea->addTrial(new IdeaTrial($idea, 'Kept a minute'));
+        $this->assertSame(IdeaState::Trying, $idea->getState());
+
+        // Any other state is somebody's word, which a trial does not change.
+        $idea->setState(IdeaState::SetAside);
+        $idea->addTrial(new IdeaTrial($idea, 'Kept an hour'));
+        $this->assertSame(IdeaState::SetAside, $idea->getState());
+    }
+
     public function testItsLastTrialIsTheLatestByItsDay(): void
     {
         $idea = $this->idea('Cache the menu');

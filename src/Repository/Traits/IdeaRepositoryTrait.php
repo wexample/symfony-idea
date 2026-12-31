@@ -56,6 +56,23 @@ trait IdeaRepositoryTrait
         return $matches;
     }
 
+    /**
+     * The ideas as a list reads them, the last trial of each joined as
+     * `last` — AbstractIdea::getLastTrial(), null for one never tried —, so
+     * that its day and its verdict order the list. Each idea once.
+     */
+    protected function createLastTriedQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('idea')
+            ->leftJoin('idea.trials', 'last', 'WITH', sprintf(
+                'NOT EXISTS (SELECT later.id FROM %s later WHERE later.idea = last.idea AND ('
+                .'later.day > last.day'
+                .' OR (later.day = last.day AND later.dateCreated > last.dateCreated)'
+                .' OR (later.day = last.day AND later.dateCreated = last.dateCreated AND later.id > last.id)))',
+                IdeaTrialInterface::class
+            ));
+    }
+
     /** Every idea with its trials, read at once; an application joins what its own searched texts read. */
     protected function createWholeQueryBuilder(): QueryBuilder
     {

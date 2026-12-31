@@ -51,7 +51,7 @@ Something written (`AbstractWritingEntity` of symfony-content): its title, and w
 
 ### A trial
 
-What was tried on a day, written once: nothing changes it, and something else tried is another trial.
+What was tried on a day, written once: nothing changes it, and something else tried is another trial. An idea still to try is `Trying` from its first trial on; any other state is somebody's word, which a trial leaves as it is.
 
 ```php
 $idea->addTrial(new IdeaTrial(
@@ -80,7 +80,7 @@ $ideaRepository->findSpeakingOf('résultats d\'entreprises'); // list<IdeaMatch>
 
 All an idea says is read, and all its trials say (`getSearchedTexts()`, to which an application adds its own). Neither case, accents, plurals nor the little words of french and english count; the beginning of a word finds it. When no idea holds every word, those holding half of them come back, `IdeaMatch::isWhole()` telling them apart.
 
-`DQL_STATE` orders a list by where the ideas stand, on a query whose alias is `idea`.
+A list is ordered by where the ideas stand with `DQL_STATE`, on a query whose alias is `idea`, and by when each was last tried from `createLastTriedQueryBuilder()`: the last trial of each joined as `last`, its `last.day` and its `last.verdict` to sort on, null for one never tried.
 
 ## How much was tried
 

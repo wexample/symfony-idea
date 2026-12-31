@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Wexample\SymfonyIdea\Class\IdeaMatch;
 use Wexample\SymfonyIdea\Enum\IdeaState;
 use Wexample\SymfonyIdea\Enum\IdeaVerdict;
@@ -15,6 +16,8 @@ use Wexample\SymfonyIdea\Tests\Fixtures\App\Repository\IdeaRepository;
 
 class IdeaRepositoryTraitTest extends KernelTestCase
 {
+    use ClockSensitiveTrait;
+
     private EntityManagerInterface $entityManager;
 
     private IdeaRepository $ideas;
@@ -83,6 +86,30 @@ class IdeaRepositoryTraitTest extends KernelTestCase
             ['Le dollar fort', 'Le dollar faible', 'Le dollar, jamais essayé', 'Le repli acheté'],
             $this->titles($this->ideas->findSpeakingOf('dollar'))
         );
+    }
+
+    public function testAListIsSetByTheLastTrialOfEachEachIdeaOnce(): void
+    {
+        // Written in the same second, of the same day: one of them is still the last.
+        self::mockTime('2026-12-30 18:30:00');
+        $often = $this->idea('Souvent');
+        foreach (['a', 'b', 'c'] as $rule) {
+            $often->addTrial(new IdeaTrial($often, $rule));
+        }
+        $this->idea('Jamais');
+        $once = $this->idea('Une fois');
+        $once->addTrial(new IdeaTrial($once, 'd', day: new DateTimeImmutable('2026-03-01')));
+        $lately = $this->idea('Hier');
+        $lately->addTrial(new IdeaTrial($lately, 'e', day: new DateTimeImmutable('2026-12-29')));
+        $lately->addTrial(new IdeaTrial($lately, 'f', day: new DateTimeImmutable('2025-01-01')));
+        $this->save();
+
+        $ideas = $this->ideas->findLastTriedFirst();
+
+        $this->assertSame(['Souvent', 'Hier', 'Une fois', 'Jamais'], array_map(static fn (Idea $idea): string => $idea->getTitle(), $ideas));
+        // The trials are left to be read whole: the one joined to set the order is not all of them.
+        $this->assertCount(3, $ideas[0]->getTrials());
+        $this->assertSame('c', $ideas[0]->getLastTrial()->getRule());
     }
 
     public function testWhatWasTriedIsCountedAgainstChance(): void
