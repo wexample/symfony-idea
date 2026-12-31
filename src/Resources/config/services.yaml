@@ -1,0 +1,3 @@
+# Nothing to wire: the entities, the repository and the pages are the
+# application's, made of what this package brings.
+services: {}
