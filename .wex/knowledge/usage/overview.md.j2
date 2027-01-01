@@ -67,6 +67,54 @@ $idea->conclude('Half as long, the menu stale once in a while');
 
 `writtenBefore` and `variants` have no default: they are what the result is worth, and whoever writes a trial says them.
 
+## What ideas are to one another
+
+`parent` tells the idea one was born of. An application wanting more — one makes another better, two cannot both hold — has a third entity, each of its rows one relation between two ideas, its type, its date and the sentence that says why:
+
+```php
+#[ORM\Entity(repositoryClass: IdeaRelationRepository::class)]
+#[ORM\Table(name: 'idea_relation')]
+#[ORM\UniqueConstraint(columns: ['source_id', 'target_id', 'type'])]
+class IdeaRelation extends AbstractIdeaRelation
+{
+    public static function getTypes(): array
+    {
+        return [...parent::getTypes(), ...PageRelationType::cases()];
+    }
+}
+```
+
+The types of the package hold whatever the ideas are about (`IdeaRelationType`): `improves` and `contradicts`. Those proper to an application are an enum of its own beside them:
+
+```php
+enum PageRelationType: string implements IdeaRelationTypeInterface
+{
+    case SameCache = 'same_cache'; // emptied, both are lost
+
+    public function getInverse(): string
+    {
+        return $this->value;
+    }
+}
+```
+
+A relation is written once and read from both ideas, each type having a word for either end: `improves` is `improved_by` from the other one (`getInverse()`); `contradicts` and `same_cache` say the same from both. It is told by the words, and answers with them:
+
+```php
+$relation = IdeaRelation::told($menu, 'improved_by', $minute, 'The menu is never stale'); // $minute improves $menu
+$relation->getWord($minute);  // 'improves'
+$relation->getOther($minute); // $menu
+IdeaRelation::getWords();     // ['improves', 'improved_by', 'contradicts', 'same_cache']
+```
+
+An idea tied to itself, or without saying why, is refused. `IdeaRelationRepositoryTrait` answers the rest:
+
+- `findOf($idea)`: its relations, whichever end it is at;
+- `findBetween($idea, $other, $type)`: the one already there, whichever way it was written — asked before writing one, as no constraint sees the same told the other way round;
+- `findTied($idea, $type)`: the ideas a type ties to it, from each to the next however far.
+
+None says that an idea proves another wrong: a trial does, with its figures.
+
 ## Finding what was already tried
 
 ```php

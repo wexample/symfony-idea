@@ -11,7 +11,7 @@ use Wexample\SymfonyIdea\Interface\IdeaRelationTypeInterface;
  */
 enum IdeaRelationType: string implements IdeaRelationTypeInterface
 {
-    /** It makes the other better, and is worth nothing without one to work on. */
+    /** It makes the other one better. */
     case Improves = 'improves';
 
     /** The two cannot both hold. */

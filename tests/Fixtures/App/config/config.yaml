@@ -15,4 +15,5 @@ services:
     autowire: true
     autoconfigure: true
     public: true
+  Wexample\SymfonyIdea\Tests\Fixtures\App\Repository\IdeaRelationRepository: ~
   Wexample\SymfonyIdea\Tests\Fixtures\App\Repository\IdeaRepository: ~

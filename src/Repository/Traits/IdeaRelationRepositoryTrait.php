@@ -3,6 +3,8 @@
 namespace Wexample\SymfonyIdea\Repository\Traits;
 
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Bridge\Doctrine\Types\UuidType;
+use Wexample\SymfonyIdea\Entity\AbstractIdea;
 use Wexample\SymfonyIdea\Entity\AbstractIdeaRelation;
 use Wexample\SymfonyIdea\Interface\IdeaInterface;
 use Wexample\SymfonyIdea\Interface\IdeaRelationTypeInterface;
@@ -14,11 +16,11 @@ use Wexample\SymfonyIdea\Interface\IdeaRelationTypeInterface;
 trait IdeaRelationRepositoryTrait
 {
     /** @return list<AbstractIdeaRelation> those of an idea, type by type as they are listed, the first written first */
-    public function findOf(IdeaInterface $idea): array
+    public function findOf(AbstractIdea $idea): array
     {
         $relations = $this->createTiedQueryBuilder()
             ->where('relation.source = :idea OR relation.target = :idea')
-            ->setParameter('idea', $idea)
+            ->setParameter('idea', $idea->getId(), UuidType::NAME)
             ->getQuery()
             ->getResult();
         $order = array_flip($this->getClassName()::getWords());
